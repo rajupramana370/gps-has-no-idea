@@ -41,6 +41,15 @@ def validate(line: str) -> None:
         sys.exit("error: line must be a single line")
     if not 1 <= len(line) <= 200:
         sys.exit(f"error: line is {len(line)} characters, must be 1-200")
+    # The gate is defined on UTF-8 text: prove the line encodes cleanly and
+    # re-verify the character count on the decoded round-trip, so a
+    # multi-byte or malformed character can never slip past the length check.
+    try:
+        encoded = line.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        sys.exit(f"error: line is not valid UTF-8: {exc}")
+    if len(encoded.decode("utf-8")) != len(line):
+        sys.exit("error: character count changed after UTF-8 round-trip")
 
 
 def main() -> None:
